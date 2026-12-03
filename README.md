@@ -9,6 +9,7 @@ An Android TV app for [HackerTube](https://hackertube.org), the videos that Hack
 The app has the same pages and the same look as hackertube.org:
 
 - Home, with a chip for each topic area and a sort chip to cycle through feed sorts
+- **Fresh HN**, pulling live YouTube submissions directly from Hacker News (`Newest`, `Top (7d)`, and `Top (30d)`) with live HN comments
 - Search, by words or by meaning
 - Longs, Liked, History and Watch later
 - Categories and Playlists
@@ -21,7 +22,9 @@ To open the page of a video, hold OK on the video. The page shows the summary, t
 
 ![The page of a video](docs/details.png)
 
-![The sidebar](docs/sidebar.png)
+![The Fresh HN screen](docs/fresh-hn.jpg)
+
+![The sidebar with Fresh HN and Player toggle](docs/sidebar-fresh-hn.jpg)
 
 ## Install on a TV
 
@@ -63,6 +66,8 @@ When you release a new version of the app, replace `site/public/hackertube-tv.ap
 ## How it works
 
 The app reads the JSON API of hackertube.org. The website uses the same API: `/api/feed`, `/api/list`, `/api/search`, `/api/video`, `/api/related`, `/api/browse`, `/api/playlists` and `/api/playlist`.
+
+For **Fresh HN**, the app queries the public Hacker News Algolia API (`hn.algolia.com/api/v1`) directly for recent YouTube stories and their comment threads, and caches liked/saved/watched Fresh HN videos locally on the device.
 
 The website keeps your likes, history and Watch later list in the browser. The app keeps them on the TV. As on the website, the Home feed sends them to the API, and the API uses them to select your videos.
 
