@@ -20,7 +20,13 @@ To play a video in your chosen player (YouTube or SmartTube), push OK on the vid
 
 To open the page of a video, hold OK on the video. The page shows the summary, the reason that HN recommends the video, the HN comments, and the next videos. On this page, you can like the video, mark it "Not for me", or save it to Watch later.
 
+
+## Original HackerTube App:
+
 ![The page of a video](docs/details.png)
+
+
+## HackerTube for Android TV+ App:
 
 ![The Fresh HN screen](docs/fresh-hn.jpg)
 
