@@ -76,14 +76,14 @@ fun App(library: Library) {
             val open = value == DrawerValue.Open
             val current = remember { FocusRequester() }
             Column(
-                Modifier.fillMaxHeight().background(Colors.bg).padding(12.dp).selectableGroup()
+                Modifier.fillMaxHeight().background(Colors.bg).padding(horizontal = 12.dp, vertical = 10.dp).selectableGroup()
                     // entering the sidebar lands on the current section, not the nearest one
                     .focusProperties { onEnter = { current.requestFocus() } }
                     .focusGroup(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Logo(open)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 for (section in Section.entries) {
                     val isCurrent = section == nav.section
                     SidebarItem(
@@ -233,7 +233,7 @@ private fun SidebarButton(
     val width by animateDpAsState(if (open) 220.dp else 56.dp, label = "sidebar item width")
     Surface(
         onClick = onClick,
-        modifier = modifier.width(width).height(48.dp),
+        modifier = modifier.width(width).height(40.dp),
         shape = ClickableSurfaceDefaults.shape(CircleShape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (current) Colors.bg2 else Color.Transparent,
@@ -247,7 +247,7 @@ private fun SidebarButton(
             Icon(
                 painterResource(icon),
                 contentDescription = label,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
             )
             if (open) {
                 Text(
