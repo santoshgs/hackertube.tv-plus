@@ -74,7 +74,10 @@ fun DetailsScreen(page: DetailsPage) {
                         val liked = video.vid in library.liked
                         Pill(
                             "Like",
-                            onClick = { library.like(video.vid) },
+                            onClick = {
+                                library.cache(video)
+                                library.like(video.vid)
+                            },
                             modifier = Modifier.restoreFocus(page, "like"),
                             icon = if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up,
                             selected = liked,
@@ -82,7 +85,10 @@ fun DetailsScreen(page: DetailsPage) {
                         val disliked = video.vid in library.disliked
                         Pill(
                             "Not for me",
-                            onClick = { library.dislike(video.vid) },
+                            onClick = {
+                                library.cache(video)
+                                library.dislike(video.vid)
+                            },
                             modifier = Modifier.restoreFocus(page, "dislike"),
                             icon = if (disliked) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down,
                             selected = disliked,
@@ -91,7 +97,10 @@ fun DetailsScreen(page: DetailsPage) {
                         Pill(
                             if (saved) "Saved" else "Watch later",
                             icon = if (saved) R.drawable.ic_check else R.drawable.ic_schedule,
-                            onClick = { library.toggleLater(video.vid) },
+                            onClick = {
+                                library.cache(video)
+                                library.toggleLater(video.vid)
+                            },
                             modifier = Modifier.restoreFocus(page, "later"),
                             selected = saved,
                         )
@@ -122,17 +131,19 @@ fun DetailsScreen(page: DetailsPage) {
             }
         }
 
-        item(key = "#next") {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Up next", style = Type.section)
-                Loaded(page.related) { related ->
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
-                    ) {
-                        items(related, key = { it.vid }) { next ->
-                            Box(Modifier.width(220.dp)) {
-                                VideoCard(next, Modifier.restoreFocus(page, "next:${next.vid}"))
+        if (page.video.hnStoryId == null) {
+            item(key = "#next") {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Up next", style = Type.section)
+                    Loaded(page.related) { related ->
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+                        ) {
+                            items(related, key = { it.vid }) { next ->
+                                Box(Modifier.width(220.dp)) {
+                                    VideoCard(next, Modifier.restoreFocus(page, "next:${next.vid}"))
+                                }
                             }
                         }
                     }

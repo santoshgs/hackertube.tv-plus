@@ -74,6 +74,30 @@ fun HomeScreen(page: HomePage) {
 private const val ALL = "area:"
 
 @Composable
+fun FreshScreen(page: FreshPage) {
+    VideoGrid(page, page.feed, page.grid, empty = "No recent YouTube videos found on Hacker News.") {
+        fullWidth("head") {
+            PageHead("Fresh HN", modifier = Modifier.restoreFocus(page, "head"))
+        }
+        fullWidth("filters") {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp),
+            ) {
+                items(FreshFilter.entries, key = { it.name }) { filter ->
+                    Chip(
+                        filter.label,
+                        { page.show(filter) },
+                        Modifier.restoreFocus(page, "fresh:${filter.name}"),
+                        selected = page.filter == filter,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun GridScreen(page: GridPage) {
     VideoGrid(page, page.feed, page.grid, page.empty) {
         fullWidth("head") {

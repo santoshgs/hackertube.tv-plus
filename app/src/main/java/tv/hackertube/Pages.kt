@@ -107,6 +107,26 @@ class HomePage(private val library: Library) : Page() {
     }
 }
 
+/** Live Hacker News YouTube submissions via HN Algolia. */
+class FreshPage : Page() {
+    val grid = LazyGridState()
+    var filter by mutableStateOf(FreshFilter.Newest)
+        private set
+    var feed by mutableStateOf(feedFor(FreshFilter.Newest))
+        private set
+
+    fun show(next: FreshFilter) {
+        if (next == filter) return
+        filter = next
+        feed = feedFor(next)
+    }
+
+    private fun feedFor(filter: FreshFilter): Feed {
+        var pageIndex = 0
+        return Feed { _, _ -> HnApi.videos(filter, pageIndex++) }
+    }
+}
+
 /** A titled grid of videos, such as a category, Longs or Watch later. */
 class GridPage(
     val title: String,
@@ -122,9 +142,18 @@ class GridPage(
             GridPage(title, Feed { offset, n -> Api.list(filters, offset, n) }, crumb, subtitle, "No videos match these filters.")
 
         /** The videos in one of the library's lists, newest first. */
-        fun saved(title: String, vids: List<String>, empty: String): GridPage {
+        fun saved(title: String, vids: List<String>, library: Library, empty: String): GridPage {
             val newest = vids.reversed()
-            return GridPage(title, Feed { offset, n -> Api.docs(newest.drop(offset).take(n)) }, empty = empty)
+            return GridPage(
+                title,
+                Feed { offset, n ->
+                    val slice = newest.drop(offset).take(n)
+                    if (slice.isEmpty()) return@Feed emptyList()
+                    val remote = runCatching { Api.docs(slice) }.getOrDefault(emptyList()).associateBy { it.vid }
+                    slice.mapNotNull { vid -> remote[vid] ?: library.cachedVideo(vid) }
+                },
+                empty = empty,
+            )
         }
     }
 }
@@ -161,8 +190,12 @@ class PlaylistPage(val slug: String) : Page() {
 
 /** A video's own page: what it is, why HN likes it, the HN comments and what to watch next. */
 class DetailsPage(val video: Video) : Page() {
-    val details = Remote { Api.video(video.vid) }
-    val related = Remote { Api.related(video.vid) }
+    val details = Remote {
+        if (video.hnStoryId != null) HnApi.videoPage(video) else Api.video(video.vid)
+    }
+    val related = Remote {
+        if (video.hnStoryId != null) emptyList() else Api.related(video.vid)
+    }
     val list = LazyListState()
 }
 

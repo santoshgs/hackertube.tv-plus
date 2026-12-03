@@ -57,6 +57,7 @@ val LocalLibrary = staticCompositionLocalOf<Library> { error("No Library") }
 enum class Section(val label: String, @DrawableRes val icon: Int, @DrawableRes val currentIcon: Int) {
     Search("Search", R.drawable.ic_search, R.drawable.ic_search_filled),
     Home("Home", R.drawable.ic_home, R.drawable.ic_home_filled),
+    Fresh("Fresh HN", R.drawable.ic_bolt, R.drawable.ic_bolt_filled),
     Longs("Longs", R.drawable.ic_smart_display, R.drawable.ic_smart_display_filled),
     Liked("Liked", R.drawable.ic_thumb_up, R.drawable.ic_thumb_up_filled),
     History("History", R.drawable.ic_history, R.drawable.ic_history_filled),
@@ -106,6 +107,7 @@ fun App(library: Library) {
                 key(nav.page) {
                     when (val page = nav.page) {
                         is HomePage -> HomeScreen(page)
+                        is FreshPage -> FreshScreen(page)
                         is GridPage -> GridScreen(page)
                         is SearchPage -> SearchScreen(page)
                         is CategoriesPage -> CategoriesScreen(page)
@@ -155,22 +157,24 @@ class Navigator(private val context: Context, private val library: Library) {
     }
 
     fun play(video: Video) {
+        library.cache(video)
         library.markSeen(video.vid)
         context.playVideo(video.vid, library.player)
     }
 
     private fun pageFor(section: Section): Page? = when (section) {
         Section.Home -> null
+        Section.Fresh -> FreshPage()
         Section.Search -> SearchPage()
         Section.Longs -> GridPage.filtered(
             "Longs", mapOf("dur" to "xlong"), subtitle = "Every video over an hour. The opposite of Shorts.",
         )
         Section.Liked -> GridPage.saved(
-            "Liked videos", library.liked, "Videos you like will show up here, and shape your Home feed.",
+            "Liked videos", library.liked, library, "Videos you like will show up here, and shape your Home feed.",
         )
-        Section.History -> GridPage.saved("History", library.seen, "Videos you open will show up here.")
+        Section.History -> GridPage.saved("History", library.seen, library, "Videos you open will show up here.")
         Section.Later -> GridPage.saved(
-            "Watch later", library.later, "Hold OK on a video, then choose Watch later to save it here.",
+            "Watch later", library.later, library, "Hold OK on a video, then choose Watch later to save it here.",
         )
         Section.Categories -> CategoriesPage()
         Section.Playlists -> PlaylistsPage()

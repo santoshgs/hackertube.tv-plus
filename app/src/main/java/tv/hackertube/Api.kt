@@ -85,6 +85,8 @@ data class Video(
     val via: String? = null,
     /** A playlist's note on this video. */
     val note: String = "",
+    /** Non-null when sourced directly from Hacker News Algolia. */
+    val hnStoryId: Long? = null,
 )
 
 @Serializable
