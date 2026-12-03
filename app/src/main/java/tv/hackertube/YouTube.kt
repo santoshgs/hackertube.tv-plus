@@ -6,16 +6,35 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.core.net.toUri
 
-private val youtubeApps = listOf(
-    "com.google.android.youtube.tv", // Android TV and Google TV
-    "com.amazon.firetv.youtube", // Fire TV
-    null, // anything else that opens YouTube links
-)
+enum class VideoPlayer(
+    val label: String,
+    val packages: List<String?>,
+    val missingMessage: String,
+) {
+    YouTube(
+        label = "YouTube",
+        packages = listOf(
+            "com.google.android.youtube.tv", // Android TV and Google TV
+            "com.amazon.firetv.youtube", // Fire TV
+            null, // anything else that opens YouTube links
+        ),
+        missingMessage = "Install YouTube to play videos",
+    ),
+    SmartTube(
+        label = "SmartTube",
+        packages = listOf(
+            "com.liskovsoft.smartyoutubetv2", // SmartTube stable
+            "com.liskovsoft.smarttubetv.beta", // SmartTube beta
+            "com.liskovsoft.smarttubetv", // SmartTube legacy
+        ),
+        missingMessage = "Install SmartTube to play videos",
+    ),
+}
 
-/** Plays [vid] in the YouTube app on the TV. */
-fun Context.playOnYouTube(vid: String) {
+/** Plays [vid] in the selected [player] app on the TV. */
+fun Context.playVideo(vid: String, player: VideoPlayer = VideoPlayer.YouTube) {
     val link = "https://www.youtube.com/watch?v=$vid".toUri()
-    for (app in youtubeApps) {
+    for (app in player.packages) {
         try {
             startActivity(
                 Intent(Intent.ACTION_VIEW, link).setPackage(app)
@@ -28,5 +47,5 @@ fun Context.playOnYouTube(vid: String) {
         } catch (_: ActivityNotFoundException) {
         }
     }
-    Toast.makeText(this, "Install YouTube to play videos", Toast.LENGTH_LONG).show()
+    Toast.makeText(this, player.missingMessage, Toast.LENGTH_LONG).show()
 }

@@ -1,7 +1,10 @@
 package tv.hackertube
 
 import android.content.Context
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.core.content.edit
 
@@ -16,6 +19,16 @@ class Library(context: Context) {
     val disliked = load("disliked")
     val later = load("later")
     val seen = load("seen")
+    var player by mutableStateOf(loadPlayer())
+        private set
+
+    fun togglePlayer() {
+        player = when (player) {
+            VideoPlayer.YouTube -> VideoPlayer.SmartTube
+            VideoPlayer.SmartTube -> VideoPlayer.YouTube
+        }
+        prefs.edit { putString(KEY_PLAYER, player.name) }
+    }
 
     fun like(vid: String) = vote(vid, liked, disliked)
 
@@ -54,7 +67,13 @@ class Library(context: Context) {
         if (!remove(vid)) add(vid)
     }
 
+    private fun loadPlayer(): VideoPlayer {
+        val saved = prefs.getString(KEY_PLAYER, null)
+        return VideoPlayer.entries.firstOrNull { it.name == saved } ?: VideoPlayer.YouTube
+    }
+
     private companion object {
         const val MAX_SEEN = 1000
+        const val KEY_PLAYER = "player"
     }
 }

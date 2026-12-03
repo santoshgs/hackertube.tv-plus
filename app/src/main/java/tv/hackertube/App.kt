@@ -93,6 +93,12 @@ fun App(library: Library) {
                         modifier = if (isCurrent) Modifier.focusRequester(current) else Modifier,
                     )
                 }
+                Spacer(Modifier.weight(1f))
+                PlayerToggleItem(
+                    player = library.player,
+                    open = open,
+                    onClick = { library.togglePlayer() },
+                )
             }
         }) {
             // the collapsed drawer sits on top of the content's left edge
@@ -150,7 +156,7 @@ class Navigator(private val context: Context, private val library: Library) {
 
     fun play(video: Video) {
         library.markSeen(video.vid)
-        context.playOnYouTube(video.vid)
+        context.playVideo(video.vid, library.player)
     }
 
     private fun pageFor(section: Section): Page? = when (section) {
@@ -183,6 +189,43 @@ private fun SidebarItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    SidebarButton(
+        icon = if (current) section.currentIcon else section.icon,
+        label = section.label,
+        current = current,
+        open = open,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+/** Toggles between YouTube and SmartTube for video playback. */
+@Composable
+private fun PlayerToggleItem(
+    player: VideoPlayer,
+    open: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SidebarButton(
+        icon = R.drawable.ic_play_arrow_filled,
+        label = "Player: ${player.label}",
+        current = false,
+        open = open,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SidebarButton(
+    @DrawableRes icon: Int,
+    label: String,
+    current: Boolean,
+    open: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val width by animateDpAsState(if (open) 220.dp else 56.dp, label = "sidebar item width")
     Surface(
         onClick = onClick,
@@ -198,13 +241,13 @@ private fun SidebarItem(
     ) {
         Row(Modifier.fillMaxHeight().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painterResource(if (current) section.currentIcon else section.icon),
-                contentDescription = section.label,
+                painterResource(icon),
+                contentDescription = label,
                 modifier = Modifier.size(24.dp),
             )
             if (open) {
                 Text(
-                    section.label,
+                    label,
                     fontSize = 15.sp,
                     fontWeight = if (current) FontWeight.Medium else FontWeight.Normal,
                     maxLines = 1,

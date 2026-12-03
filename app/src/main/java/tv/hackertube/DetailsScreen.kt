@@ -65,7 +65,7 @@ fun DetailsScreen(page: DetailsPage) {
                         modifier = Modifier.padding(vertical = 6.dp),
                     ) {
                         Pill(
-                            "Play on YouTube",
+                            "Play on ${library.player.label}",
                             icon = R.drawable.ic_play_arrow_filled,
                             onClick = { nav.play(video) },
                             modifier = Modifier.restoreFocus(page, "play", first = true),
