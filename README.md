@@ -1,6 +1,6 @@
-# HackerTube for TV
+# HackerTube for TV+
 
-An Android TV app for [HackerTube](https://hackertube.org), the videos that Hacker News recommends. When you select a video, the YouTube app on your TV plays it.
+An Android TV app for [HackerTube](https://hackertube.org), the videos that Hacker News recommends. Forked from [ephraimduncan/hackertube.tv](https://github.com/ephraimduncan/hackertube.tv), with TV UI improvements and support for playing videos in either **YouTube** or **SmartTube**.
 
 ![The Home screen on a TV](docs/home.png)
 
@@ -8,12 +8,14 @@ An Android TV app for [HackerTube](https://hackertube.org), the videos that Hack
 
 The app has the same pages and the same look as hackertube.org:
 
-- Home, with a chip for each topic area
+- Home, with a chip for each topic area and a sort chip to cycle through feed sorts
 - Search, by words or by meaning
 - Longs, Liked, History and Watch later
 - Categories and Playlists
+- Player selector at the bottom of the sidebar to switch between **YouTube** and **SmartTube** (persisted across sessions)
+- Return to the top of the current section by selecting it again in the sidebar, and focusable page headers so pressing Up brings introductions back into view
 
-To play a video in YouTube, push OK on the video. When the video stops, or when you push Back, the TV shows HackerTube again.
+To play a video in your chosen player (YouTube or SmartTube), push OK on the video. When the video stops, or when you push Back, the TV shows HackerTube again.
 
 To open the page of a video, hold OK on the video. The page shows the summary, the reason that HN recommends the video, the HN comments, and the next videos. On this page, you can like the video, mark it "Not for me", or save it to Watch later.
 
@@ -23,13 +25,13 @@ To open the page of a video, hold OK on the video. The page shows the summary, t
 
 ## Install on a TV
 
-You must have an Android TV or Google TV with Android 8 or later, and the YouTube app.
+You must have an Android TV or Google TV with Android 8 or later, and either the YouTube or SmartTube app.
 
 1. On the TV, activate the developer options and network debugging.
-2. Download `hackertube-tv.apk` from the [latest release](https://github.com/ephraimduncan/hackertube.tv/releases/latest).
+2. Download `app-release.apk` from the [latest release](https://github.com/santoshgs/hackertube.tv-plus/releases/latest).
 3. Connect to the TV: `adb connect <tv-ip>:5555`.
 4. On the TV, accept the debugging prompt.
-5. Install the app: `adb install hackertube-tv.apk`.
+5. Install the app: `adb install app-release.apk`.
 
 HackerTube then shows in the row of apps on the TV home screen.
 
@@ -64,10 +66,12 @@ The app reads the JSON API of hackertube.org. The website uses the same API: `/a
 
 The website keeps your likes, history and Watch later list in the browser. The app keeps them on the TV. As on the website, the Home feed sends them to the API, and the API uses them to select your videos.
 
-To play a video, the app sends a YouTube link to the YouTube app for TV. We wrote the app in Kotlin with [Compose for TV](https://developer.android.com/training/tv/playback/compose).
+To play a video, the app sends a YouTube link to the selected player app (YouTube or SmartTube) for TV. We wrote the app in Kotlin with [Compose for TV](https://developer.android.com/training/tv/playback/compose).
 
 ## Credits
 
+- Original **HackerTube for TV** app by [Ephraim Duncan](https://github.com/ephraimduncan/hackertube.tv).
+- Feed sorting, return-to-top sidebar navigation, and focusable page headers (`feat/ui-tweaks`) by [Adrian Cockburn (@netclectic)](https://github.com/netclectic/hackertube.tv/tree/feat/ui-tweaks).
 - The videos, summaries and curation come from [hackertube.org](https://hackertube.org). This project is not part of HackerTube.
 - The icons are [Material Symbols](https://github.com/google/material-design-icons) by Google, under the Apache License 2.0.
 
