@@ -26,6 +26,7 @@ enum class VideoPlayer(
             "com.liskovsoft.smartyoutubetv2", // SmartTube stable
             "com.liskovsoft.smarttubetv.beta", // SmartTube beta
             "com.liskovsoft.smarttubetv", // SmartTube legacy
+            "app.smarttube.fdroid", // SmartTube F-Droid
         ),
         missingMessage = "Install SmartTube to play videos",
     ),
