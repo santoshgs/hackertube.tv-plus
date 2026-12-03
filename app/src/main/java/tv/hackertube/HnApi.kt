@@ -123,14 +123,12 @@ object HnApi {
     private fun stripHtml(raw: String): String =
         Html.fromHtml(raw, Html.FROM_HTML_MODE_COMPACT).toString().trim()
 
-    companion object {
-        private val ytIdRegex = Regex(
-            """(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})""",
-        )
+    private val ytIdRegex = Regex(
+        """(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})""",
+    )
 
-        fun extractYouTubeId(url: String?): String? =
-            url?.let { ytIdRegex.find(it)?.groupValues?.getOrNull(1) }
-    }
+    fun extractYouTubeId(url: String?): String? =
+        url?.let { ytIdRegex.find(it)?.groupValues?.getOrNull(1) }
 }
 
 @Serializable
