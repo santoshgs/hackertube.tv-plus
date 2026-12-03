@@ -38,14 +38,14 @@ object HnApi {
             }
         }.build()
 
-        val response = json.decodeFromString<HnSearchResponse>(fetch(url))
+        val response = json.decodeFromString(HnSearchResponse.serializer(), fetch(url))
         return response.hits.mapNotNull { hit -> hit.toVideo() }
     }
 
     suspend fun videoPage(video: Video): VideoPage {
         val storyId = video.hnStoryId ?: return VideoPage(video)
         val url = base.newBuilder().addPathSegment("items").addPathSegment("$storyId").build()
-        val item = json.decodeFromString<HnItem>(fetch(url))
+        val item = json.decodeFromString(HnItem.serializer(), fetch(url))
         val comments = flattenComments(item.children, storyTitle = video.title)
         val channelName = fetchOembedAuthor(video.vid)
         val enriched = if (channelName != null) {
@@ -61,7 +61,7 @@ object HnApi {
             .addQueryParameter("url", "https://www.youtube.com/watch?v=$vid")
             .addQueryParameter("format", "json")
             .build()
-        json.decodeFromString<OembedResponse>(fetch(url)).authorName?.takeIf { it.isNotBlank() }
+        json.decodeFromString(OembedResponse.serializer(), fetch(url)).authorName?.takeIf { it.isNotBlank() }
     }.getOrNull()
 
     private fun flattenComments(

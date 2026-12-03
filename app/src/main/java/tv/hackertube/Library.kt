@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.core.content.edit
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 /**
@@ -80,12 +81,12 @@ class Library(context: Context) {
             val oldest = videoCache.keys.firstOrNull() ?: break
             videoCache.remove(oldest)
         }
-        prefs.edit { putString(KEY_CACHE, json.encodeToString(videoCache.values.toList())) }
+        prefs.edit { putString(KEY_CACHE, json.encodeToString(ListSerializer(Video.serializer()), videoCache.values.toList())) }
     }
 
     private fun loadCache(): LinkedHashMap<String, Video> {
         val raw = prefs.getString(KEY_CACHE, null) ?: return LinkedHashMap()
-        val list = runCatching { json.decodeFromString<List<Video>>(raw) }.getOrDefault(emptyList())
+        val list = runCatching { json.decodeFromString(ListSerializer(Video.serializer()), raw) }.getOrDefault(emptyList())
         return LinkedHashMap<String, Video>(list.size).apply {
             for (v in list) put(v.vid, v)
         }
